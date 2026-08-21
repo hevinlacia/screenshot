@@ -1,0 +1,31 @@
+README.md
+  f4d575e82af960ad 9,80
+src/keep_above.rs
+  f4d575e82af960ad 1-128
+src/ui/mod.rs
+  f4d575e82af960ad 116-117,140-142,157-158,163-185,224-240,449-454
+docs/architecture.md
+  f4d575e82af960ad 23,50
+src/main.rs
+  f4d575e82af960ad 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "ec588d8d113868f2e3734b17ac4e9eebdb8e560a",
+  "prompts": {
+    "f4d575e82af960ad": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a01a3b-7cfe-7ed9-a915-3d6224b8c382",
+        "model": "deepseek-v4-flash-auto"
+      },
+      "human_author": "hevinlacia",
+      "messages": [],
+      "total_additions": 186,
+      "total_deletions": 8,
+      "accepted_lines": 186,
+      "overriden_lines": 0
+    }
+  }
+}
