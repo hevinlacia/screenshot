@@ -2,6 +2,7 @@ mod capture;
 mod cli;
 mod clipboard;
 mod commands;
+mod keep_above;
 mod ocr;
 mod record;
 mod ui;

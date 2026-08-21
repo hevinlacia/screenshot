@@ -113,6 +113,8 @@ struct PinshotApp {
     ocr_lang: String,
     opacity: f32,
     zoom: f32,
+    always_on_top: bool,
+    last_keep_above: Option<bool>,
     last_status: Option<String>,
 }
 
@@ -135,6 +137,9 @@ impl PinshotApp {
             WindowMode::Editor { .. } => (Tool::Pen, 1.0),
         };
 
+        // Pin windows default to pinned-on-top; the editor stays a normal window.
+        let always_on_top = matches!(mode, WindowMode::Pin { .. });
+
         Self {
             mode,
             image_path,
@@ -149,7 +154,32 @@ impl PinshotApp {
             ocr_lang: "eng+chi_sim".to_owned(),
             opacity,
             zoom: 1.0,
+            always_on_top,
+            last_keep_above: None,
             last_status: None,
+        }
+    }
+
+    /// Applies the current always-on-top state to the native window.
+    ///
+    /// Sends the egui window-level command (effective on X11) and, on Wayland,
+    /// drives KWin's `keepAbove` through its scripting bridge because winit's
+    /// window level is a no-op under Wayland.
+    fn apply_keep_above(&self, ctx: &egui::Context) {
+        let level = if self.always_on_top {
+            egui::WindowLevel::AlwaysOnTop
+        } else {
+            egui::WindowLevel::Normal
+        };
+        ctx.send_viewport_cmd(ViewportCommand::WindowLevel(level));
+
+        if crate::keep_above::is_wayland() {
+            let keep = self.always_on_top;
+            std::thread::spawn(move || {
+                if let Err(err) = crate::keep_above::kwin_set_keep_above(keep) {
+                    log::warn!("failed to set keep-above through KWin scripting: {err:#}");
+                }
+            });
         }
     }
 
@@ -187,6 +217,23 @@ impl PinshotApp {
                         Ok(path) => self.last_status = Some(format!("saved {}", path.display())),
                         Err(err) => self.last_status = Some(format!("save failed: {err}")),
                     }
+                }
+                ui.separator();
+            }
+
+            // Pin windows get a keep-on-top toggle.
+            if matches!(self.mode, WindowMode::Pin { .. }) {
+                let (label, hint) = if self.always_on_top {
+                    ("Pin: on", "Window is pinned above other windows")
+                } else {
+                    ("Pin: off", "Window floats below other windows")
+                };
+                if ui
+                    .selectable_label(self.always_on_top, label)
+                    .on_hover_text(hint)
+                    .clicked()
+                {
+                    self.always_on_top = !self.always_on_top;
                 }
                 ui.separator();
             }
@@ -399,8 +446,12 @@ impl PinshotApp {
 
 impl eframe::App for PinshotApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if matches!(self.mode, WindowMode::Pin { .. }) {
-            ctx.send_viewport_cmd(ViewportCommand::WindowLevel(egui::WindowLevel::AlwaysOnTop));
+        // Apply keep-above on the first frame and whenever the toggle changes.
+        // Replaces the previous unconditional every-frame WindowLevel(AlwaysOnTop),
+        // which would defeat the new toggle and is a no-op on Wayland anyway.
+        if self.last_keep_above != Some(self.always_on_top) {
+            self.apply_keep_above(ctx);
+            self.last_keep_above = Some(self.always_on_top);
         }
 
         egui::TopBottomPanel::top("toolbar")

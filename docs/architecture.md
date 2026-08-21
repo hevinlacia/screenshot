@@ -20,6 +20,7 @@ src/record/mod.rs        recording backend launcher: spectacle now, PipeWire lat
 src/clipboard/mod.rs     image/text clipboard adapter
 src/ocr/mod.rs           local tesseract adapter
 src/ui/mod.rs            egui pin window and annotation editor
+src/keep_above.rs         keep-on-top bridge: egui WindowLevel (X11) + KWin scripting (Wayland)
 scripts/install-local.sh local release install and desktop entries
 ```
 
@@ -46,7 +47,7 @@ scripts/install-local.sh local release install and desktop entries
 ## Platform Notes
 
 - Wayland intentionally restricts global screen access; robust region/window capture should use desktop portals or trusted tools.
-- Always-on-top is best-effort on Wayland because some compositors ignore client-side top-level hints.
+- Always-on-top on KDE Wayland is driven through KWin's scripting DBus interface (`/Scripting`, `keepAbove` window property) because winit's window level is a no-op on Wayland. On X11 the native `_NET_WM_STATE_ABOVE` path is used. The pin toolbar exposes a `Pin: on/off` toggle backed by `src/keep_above.rs`; pin windows start pinned by default.
 - OCR is intentionally local via Tesseract; cloud OCR can be added later behind an explicit opt-in adapter.
 
 ## Future Backends

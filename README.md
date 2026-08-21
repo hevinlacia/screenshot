@@ -6,7 +6,7 @@ This MVP is designed for performance and long-term portability:
 
 - Native Rust CLI and egui window, no Electron runtime.
 - KDE-first capture backend via `spectacle`, with `grim` fallback for Wayland fullscreen capture.
-- Always-on-top pin window where supported by the compositor/window manager.
+- Always-on-top pin window: toolbar `Pin: on/off` toggle; on KDE Wayland it is driven through KWin's `keepAbove` window property (winit window level is a no-op on Wayland).
 - Annotation tools: pen, rectangle, arrow, highlight, mosaic, undo, save.
 - Local OCR through `tesseract`; no network service required.
 - Recording command backed by KDE Spectacle today, with a clean module boundary for a future PipeWire/ffmpeg backend.
@@ -77,7 +77,7 @@ Implemented:
 - Fullscreen fallback capture through `grim` when Spectacle is unavailable.
 - Image clipboard copy.
 - Capture-to-OCR and OCR-to-clipboard workflow.
-- Pin window with zoom, opacity, drag-to-move, open, close, and OCR copy.
+- Pin window with zoom, opacity, drag-to-move, keep-on-top toggle, open, close, and OCR copy.
 - Annotation editor with pen/rect/arrow/highlight/mosaic/undo/save.
 - Local Tesseract OCR.
 - Recording launcher through Spectacle.
